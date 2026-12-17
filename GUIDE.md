@@ -24,7 +24,7 @@ Cancel and the request deadline stop displaying new results, request cancellatio
 
 ## Keyboard and Object Explorer
 
-Editor shortcuts are opt-in. Open **Preferences → Package Settings → SQL Server Explorer → Settings** and merge the desired flags into the right pane. F6 overrides spell check in SQL tabs. All examples below assume the corresponding shortcuts are enabled.
+Editor shortcuts are opt-in. Open **Preferences → Package Settings → SqlServerExplorer → Settings** and merge the desired flags into the right pane. F6 overrides spell check in SQL tabs. All examples below assume the corresponding shortcuts are enabled.
 
 ```json
 {
@@ -46,7 +46,7 @@ Editor shortcuts are opt-in. Open **Preferences → Package Settings → SQL Ser
 
 Results use aligned columns with previews up to 40 characters wide. Press **F6**, move with the arrow keys and press **Enter** for **Show Row Details**. Each fetched value appears under its column name with wrapping and line breaks. **Esc** returns to the grid. A preview ellipsis may hide text available in details. The plugin's 4,096-character limit still applies.
 
-The Command Palette exposes all actions under **SQL Server**. Ctrl+R for Toggle Results and F8 for Object Explorer are opt-in via `bind_ctrl_r` and `bind_f8`. See [all settings](SublimeSqlServer.sublime-settings).
+The Command Palette exposes all actions under **SQL Server**. Ctrl+R for Toggle Results and F8 for Object Explorer are opt-in via `bind_ctrl_r` and `bind_f8`. See [all settings](SqlServerExplorer.sublime-settings).
 
 ## Browse objects
 
@@ -87,7 +87,7 @@ These are original T-SQL reports, independent of SSMS. Some require server-level
 
 ## Configure a profile manually
 
-Open **Preferences → Package Settings → SQL Server Explorer → Settings**. In the user pane, add this object to the `profiles` array. Replace the example values locally and set `enable_live` to `true` when ready.
+Open **Preferences → Package Settings → SqlServerExplorer → Settings**. In the user pane, add this object to the `profiles` array. Replace the example values locally and set `enable_live` to `true` when ready.
 
 ```json
 {

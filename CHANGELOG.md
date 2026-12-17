@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Align settings, menu labels and key binding paths with Package Control conventions. Existing user settings migrate on startup unless the new file already exists.
+- Open Windows Credential Manager without flashing a console window.
+
 ## 0.1.0
 
 Initial release for Windows x64 and Sublime Text 4205 or newer.

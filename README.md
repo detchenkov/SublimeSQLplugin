@@ -18,7 +18,7 @@ Once the package is listed, open the Command Palette, run **Package Control: Ins
 2. Extract the installation ZIP into that directory. Check that `SqlServerExplorer/SublimeSqlServer.py` and `SqlServerExplorer/.python-version` exist. Keep the package unpacked so Windows can load the driver.
 3. Restart Sublime. Press **Ctrl+Shift+P** and type **SQL Server** to find the commands.
 
-If installing from source, name the checkout folder `SqlServerExplorer`. Keep only one copy. When upgrading from a version that used an external Python process, remove `helper_python` from your user settings.
+If installing from source, name the checkout folder `SqlServerExplorer`. Keep only one copy. On upgrade, the plugin renames the user settings file from `SublimeSqlServer.sublime-settings` to `SqlServerExplorer.sublime-settings` if the new file is absent. If both exist, the new file takes precedence. Windows Credential Manager entries keep their existing names. When upgrading from a version that used an external Python process, remove `helper_python` from your user settings.
 
 ## Connect
 
@@ -59,7 +59,7 @@ See the [user guide](GUIDE.md) for shortcuts, authentication settings, batch beh
 
 ## Remove
 
-For a managed installation, run **Package Control: Remove Package** and choose **SqlServerExplorer**. For a manual installation, close Sublime and remove the `SqlServerExplorer` package directory. To erase local configuration, remove the package’s user settings, explorer state and any dedicated entries in Windows Credential Manager.
+For a managed installation, run **Package Control: Remove Package** and choose **SqlServerExplorer**. For a manual installation, close Sublime and remove the `SqlServerExplorer` package directory. To erase local configuration, remove both current and legacy user settings files, explorer state and any dedicated entries in Windows Credential Manager.
 
 ## License
 

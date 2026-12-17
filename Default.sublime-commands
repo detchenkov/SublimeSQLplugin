@@ -13,6 +13,6 @@
     {"caption":"SQL Server — Sort Report","command":"sql_server_sort_report"},
     {"caption":"SQL Server — Copy Report as CSV","command":"sql_server_copy_report"},
     {"caption":"SQL Server — DBA Tasks","command":"sql_server_maintenance"},
-    {"caption": "Preferences: SQL Server Explorer — Settings", "command": "edit_settings", "args": {"base_file": "${packages}/SqlServerExplorer/SublimeSqlServer.sublime-settings", "default": "{\n\t$0\n}"}},
-    {"caption": "Preferences: SQL Server Explorer — Key Bindings", "command": "edit_settings", "args": {"base_file": "${packages}/SqlServerExplorer/Default (Windows).sublime-keymap", "default": "[\n\t$0\n]"}}
+    {"caption": "Preferences: SqlServerExplorer — Settings", "command": "edit_settings", "args": {"base_file": "${packages}/SqlServerExplorer/SqlServerExplorer.sublime-settings", "default": "{\n\t$0\n}"}},
+    {"caption": "Preferences: SqlServerExplorer — Key Bindings", "command": "edit_settings", "args": {"base_file": "${packages}/SqlServerExplorer/Default (${platform}).sublime-keymap", "default": "[\n\t$0\n]"}}
 ]

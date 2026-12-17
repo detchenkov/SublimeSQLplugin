@@ -7,13 +7,13 @@
                 "caption": "Package Settings",
                 "children": [
                     {
-                        "caption": "SQL Server Explorer",
+                        "caption": "SqlServerExplorer",
                         "children": [
                             {
                                 "caption": "Settings",
                                 "command": "edit_settings",
                                 "args": {
-                                    "base_file": "${packages}/SqlServerExplorer/SublimeSqlServer.sublime-settings",
+                                    "base_file": "${packages}/SqlServerExplorer/SqlServerExplorer.sublime-settings",
                                     "default": "{\n\t$0\n}"
                                 }
                             },
@@ -21,7 +21,7 @@
                                 "caption": "Key Bindings",
                                 "command": "edit_settings",
                                 "args": {
-                                    "base_file": "${packages}/SqlServerExplorer/Default (Windows).sublime-keymap",
+                                    "base_file": "${packages}/SqlServerExplorer/Default (${platform}).sublime-keymap",
                                     "default": "[\n\t$0\n]"
                                 }
                             }

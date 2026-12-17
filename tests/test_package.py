@@ -2,6 +2,7 @@ import ast
 import json
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
@@ -14,11 +15,43 @@ class PackageTests(unittest.TestCase):
         menu = json.loads((PACKAGE / "Main.sublime-menu").read_text(encoding="utf8"))
         entries = [item for item in palette if item["command"] == "edit_settings"]
         self.assertEqual(len(entries), 2)
+        self.assertIn('"caption": "SqlServerExplorer"', json.dumps(menu))
+        self.assertEqual({i["args"]["base_file"] for i in entries}, {
+            "${packages}/SqlServerExplorer/SqlServerExplorer.sublime-settings",
+            "${packages}/SqlServerExplorer/Default (${platform}).sublime-keymap",
+        })
         for item in entries:
+            self.assertTrue(item["caption"].startswith("Preferences: SqlServerExplorer"))
             path = item["args"]["base_file"]
             self.assertIn(path, json.dumps(menu))
             self.assertTrue(path.startswith("${packages}/SqlServerExplorer/"))
-            self.assertTrue((PACKAGE / path.split("/")[-1]).is_file())
+            self.assertTrue((PACKAGE / path.split("/")[-1].replace("${platform}", "Windows")).is_file())
+
+    def test_legacy_user_settings(self):
+        from package.core.settings import migrate_settings, SETTINGS
+        with TemporaryDirectory() as root:
+            user = Path(root)
+            old = user / "SublimeSqlServer.sublime-settings"
+            new = user / "SqlServerExplorer.sublime-settings"
+            self.assertEqual(SETTINGS, new.name)
+            migrate_settings(user)
+            self.assertFalse(new.exists())
+            old.write_bytes(b'// preferences\n{"bind_f5": true}')
+            migrate_settings(user)
+            self.assertFalse(old.exists())
+            self.assertEqual(new.read_bytes(), b'// preferences\n{"bind_f5": true}')
+            old.write_bytes(b'{"bind_f5": false}')
+            new.write_bytes(b"{}")
+            migrate_settings(user)
+            self.assertEqual(new.read_bytes(), b"{}")
+
+    def test_credential_manager_has_no_console(self):
+        tree = ast.parse((PACKAGE / "SublimeSqlServer.py").read_text(encoding="utf8"))
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                 and ast.unparse(node.func) == "subprocess.Popen"]
+        self.assertEqual(len(calls), 1)
+        self.assertIn(("creationflags", "subprocess.CREATE_NO_WINDOW"),
+                      [(kw.arg, ast.unparse(kw.value)) for kw in calls[0].keywords])
 
     def test_system_runtime(self):
         vendor = PACKAGE / "package/vendor"
@@ -39,7 +72,7 @@ class PackageTests(unittest.TestCase):
 
     def test_defaults(self):
         self.assertEqual((PACKAGE / ".python-version").read_text().strip(), "3.14")
-        settings = json.loads((PACKAGE / "SublimeSqlServer.sublime-settings").read_text())
+        settings = json.loads((PACKAGE / "SqlServerExplorer.sublime-settings").read_text())
         self.assertEqual(settings["profiles"], [])
         self.assertFalse(settings["enable_live"])
         self.assertFalse(any(value for key, value in settings.items() if key.startswith("bind_")))
@@ -57,7 +90,7 @@ class PackageTests(unittest.TestCase):
             if k["command"] == "sql_server_tree":
                 self.assertEqual(k["context"][0]["key"], "sql_server_tree")
         for name in ("ctrl+r", "f8"):
-            self.assertFalse(json.loads((PACKAGE / "SublimeSqlServer.sublime-settings").read_text())
+            self.assertFalse(json.loads((PACKAGE / "SqlServerExplorer.sublime-settings").read_text())
                              ["bind_" + name.replace("+", "_")])
         self.assertEqual(keys[0]["command"], "sql_server_run")
         contexts = {c["key"]: c["operand"] for c in keys[0]["context"]}

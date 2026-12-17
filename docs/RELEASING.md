@@ -2,6 +2,8 @@
 
 ## Review the source
 
+Keep `.no-sublime-package` in the archive. Windows must load the native pyodbc `.pyd` from disk. Python cannot import it directly from a zipped Sublime package.
+
 - Include `LICENSE`, `THIRD_PARTY_NOTICES.md` and the upstream pyodbc license. Exclude all runtime DLLs.
 - Confirm that the [Package Control entry](package-control.json) points to the public repository before submission.
 - Review `git status --short`, `git diff --cached --stat` and the staged content. Exclude local settings, profiles, credentials, database exports and internal notes.

@@ -15,6 +15,7 @@ from .package.core.library import REPORTS, TASKS, script
 from .package.core.report_results import Report
 from .package.core.results import error_location, heading
 from .package.core.grid import Grid
+from .package.core.settings import SETTINGS, migrate_settings
 from .package.core.tsql import definition_text, is_read_only
 from .package.core.profiles import (AUTH_LABELS, DRIVERS, ENVIRONMENTS, change_profiles, choices, label,
                             target_name, validate_profile)
@@ -23,7 +24,6 @@ from .package.core.request import build_request, capture, preview
 PANEL = "sql_server"
 DETAILS = "sql_server_row"
 TSQL = "Packages/SQL/TSQL.sublime-syntax"
-SETTINGS = "SublimeSqlServer.sublime-settings"
 STATE = "SublimeSqlServer.explorer-state.sublime-settings"
 targets = {}
 configured = {}
@@ -63,6 +63,13 @@ def default_syntax(view):
 
 
 def plugin_loaded():
+    try:
+        migrate_settings(Path(sublime.packages_path()) / "User")
+    except OSError:
+        sublime.error_message("Could not migrate SQL Server settings. In Packages/User, rename "
+                              "SublimeSqlServer.sublime-settings to SqlServerExplorer.sublime-settings "
+                              "if the destination is absent, then restart Sublime Text.")
+
     # Sublime hot exit can restore a scratch view before the package loads.
     for window in sublime.windows():
         for view in window.views():
@@ -306,7 +313,8 @@ class ConnectionManager:
             profile = validate_profile(self.draft)
             sublime.set_clipboard(target_name(profile))
             control = Path(os.environ["SystemRoot"]) / "System32" / "control.exe"
-            subprocess.Popen([str(control), "/name", "Microsoft.CredentialManager"])
+            subprocess.Popen([str(control), "/name", "Microsoft.CredentialManager"],
+                             creationflags=subprocess.CREATE_NO_WINDOW)
             sublime.message_dialog("Credential target copied. In Windows Credentials choose Add a generic "
                                    "credential and paste the target. Enter your SQL username and password there.")
         except (ValueError, OSError) as exc:
