@@ -1,0 +1,38 @@
+{
+    "profiles": [],
+    "enable_live": false,
+    "bind_f5": false,
+    "bind_f6": false,
+    "bind_shift_f5": false,
+    "bind_ctrl_shift_f5": false,
+    "bind_ctrl_r": false,
+    "bind_f8": false,
+    "bind_ctrl_k_ctrl_e": false,
+    "object_explorer": {
+        "page_size": 1000,
+        "group_by_schema": true,
+        "group_by_prefix": true,
+        "grouping": {
+            "tables": {
+                "separator": "_",
+                "depth": 1
+            },
+            "procedures": {
+                "separator": "_",
+                "depth": 2
+            },
+            "views": {
+                "separator": "_",
+                "depth": 2
+            },
+            "functions": {
+                "separator": "_",
+                "depth": 2
+            },
+            "triggers": {
+                "separator": "_",
+                "depth": 2
+            }
+        }
+    }
+}

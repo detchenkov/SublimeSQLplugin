@@ -1,0 +1,18 @@
+[
+    {"caption":"SQL Server — Select Connection","command":"sql_server_select_connection"},
+    {"caption":"SQL Server — Manage Connections","command":"sql_server_manage_connections"},
+    {"caption":"SQL Server — Change Database","command":"sql_server_change_database"},
+    {"caption":"SQL Server — Object Explorer","command":"sql_server_object_explorer"},
+    {"caption":"SQL Server — Run","command":"sql_server_run"},
+    {"caption":"SQL Server — Cancel","command":"sql_server_cancel"},
+    {"caption":"SQL Server — Focus Results","command":"sql_server_focus_results"},
+    {"caption":"SQL Server — Show Row Details","command":"sql_server_show_row"},
+    {"caption":"SQL Server — Toggle Results","command":"sql_server_toggle_results"},
+    {"caption":"SQL Server — Go to Error","command":"sql_server_go_to_error"},
+    {"caption":"SQL Server — Reports","command":"sql_server_reports"},
+    {"caption":"SQL Server — Sort Report","command":"sql_server_sort_report"},
+    {"caption":"SQL Server — Copy Report as CSV","command":"sql_server_copy_report"},
+    {"caption":"SQL Server — DBA Tasks","command":"sql_server_maintenance"},
+    {"caption": "Preferences: SQL Server Explorer — Settings", "command": "edit_settings", "args": {"base_file": "${packages}/SqlServerExplorer/SublimeSqlServer.sublime-settings", "default": "{\n\t$0\n}"}},
+    {"caption": "Preferences: SQL Server Explorer — Key Bindings", "command": "edit_settings", "args": {"base_file": "${packages}/SqlServerExplorer/Default (Windows).sublime-keymap", "default": "[\n\t$0\n]"}}
+]

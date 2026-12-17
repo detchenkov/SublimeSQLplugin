@@ -1,0 +1,12 @@
+{
+    "name": "SqlServerExplorer",
+    "details": "https://github.com/detchenkov/SublimeSQLplugin",
+    "labels": ["sql", "utilities"],
+    "releases": [
+        {
+            "sublime_text": ">=4205",
+            "platforms": ["windows-x64"],
+            "tags": true
+        }
+    ]
+}

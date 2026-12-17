@@ -1,0 +1,18 @@
+[
+    {"keys":["f5"],"command":"sql_server_run","context":[{"key":"selector","operator":"equal","operand":"source.sql","match_all":true},{"key":"sql_server_bind_f5","operand":true}]},
+    {"keys":["f6"],"command":"sql_server_focus_results","context":[{"key":"sql_server_bind_f6","operand":true}]},
+    {"keys":["shift+f5"],"command":"sql_server_cancel","context":[{"key":"sql_server_bind_shift_f5","operand":true}]},
+    {"keys":["ctrl+shift+f5"],"command":"sql_server_reports","context":[{"key":"sql_server_bind_ctrl_shift_f5","operand":true}]},
+    {"keys":["ctrl+r"],"command":"sql_server_toggle_results","context":[{"key":"sql_server_bind_ctrl_r","operand":true}]},
+    {"keys":["f8"],"command":"sql_server_object_explorer","context":[{"key":"sql_server_bind_f8","operand":true}]},
+    {"keys":["ctrl+k","ctrl+e"],"command":"sql_server_object_explorer","context":[{"key":"sql_server_bind_ctrl_k_ctrl_e","operand":true}]},
+    {"keys":["enter"],"command":"sql_server_show_row","context":[{"key":"sql_server_grid","operand":true}]},
+    {"keys":["escape"],"command":"sql_server_focus_results","context":[{"key":"sql_server_details","operand":true}]},
+    {"keys":["enter"],"command":"sql_server_tree","args":{"action":"open"},"context":[{"key":"sql_server_tree","operand":true}]},
+    {"keys":["right"],"command":"sql_server_tree","args":{"action":"right"},"context":[{"key":"sql_server_tree","operand":true}]},
+    {"keys":["left"],"command":"sql_server_tree","args":{"action":"left"},"context":[{"key":"sql_server_tree","operand":true}]},
+    {"keys":["g"],"command":"sql_server_tree","args":{"action":"group"},"context":[{"key":"sql_server_tree","operand":true}]},
+    {"keys":["r"],"command":"sql_server_tree","args":{"action":"refresh"},"context":[{"key":"sql_server_tree","operand":true}]},
+    {"keys":["/"],"command":"sql_server_tree","args":{"action":"filter"},"context":[{"key":"sql_server_tree","operand":true}]},
+    {"keys":["escape"],"command":"sql_server_tree","args":{"action":"editor"},"context":[{"key":"sql_server_tree","operand":true}]}
+]
