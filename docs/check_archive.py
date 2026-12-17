@@ -15,7 +15,7 @@ def verify(filename):
     required = {".python-version", ".no-sublime-package", "Default.sublime-commands",
                 "Default (Windows).sublime-keymap", "Main.sublime-menu", "SublimeSqlServer.py",
                 "SublimeSqlServer.sublime-settings", "README.md", "GUIDE.md",
-                "CHANGELOG.md", "package/vendor/LICENSE.txt", "package/vendor/pyodbc.cp314-win_amd64.pyd",
+                "messages.json", "messages/install.txt", "CHANGELOG.md", "package/vendor/LICENSE.txt", "package/vendor/pyodbc.cp314-win_amd64.pyd",
                 "LICENSE", "THIRD_PARTY_NOTICES.md"}
     required.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "package").rglob("*.py"))
     with zipfile.ZipFile(filename) as archive, tempfile.TemporaryDirectory() as temp:

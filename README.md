@@ -8,6 +8,12 @@ Run T-SQL, browse database objects and inspect results in Sublime Text on Window
 
 You need Windows x64, Sublime Text build 4205 or newer and Microsoft ODBC Driver 17 or 18 for SQL Server. Install or update the [Microsoft Visual C++ v14 Redistributable for x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) and restart Sublime. Sublime supplies Python 3.14. The package includes pyodbc 5.5.0.
 
+### Package Control
+
+Once the package is listed, open the Command Palette, run **Package Control: Install Package** and choose **SqlServerExplorer**. Restart Sublime and follow [Connect](#connect). If you already installed a manual copy, remove it before switching to Package Control.
+
+### Manual installation
+
 1. Choose **Preferences → Browse Packages** in Sublime Text.
 2. Extract the installation ZIP into that directory. Check that `SqlServerExplorer/SublimeSqlServer.py` and `SqlServerExplorer/.python-version` exist. Keep the package unpacked so Windows can load the driver.
 3. Restart Sublime. Press **Ctrl+Shift+P** and type **SQL Server** to find the commands.
@@ -53,7 +59,7 @@ See the [user guide](GUIDE.md) for shortcuts, authentication settings, batch beh
 
 ## Remove
 
-Close Sublime and remove the `SqlServerExplorer` package directory. To erase local configuration, remove the package’s user settings, explorer state and any dedicated entries in Windows Credential Manager.
+For a managed installation, run **Package Control: Remove Package** and choose **SqlServerExplorer**. For a manual installation, close Sublime and remove the `SqlServerExplorer` package directory. To erase local configuration, remove the package’s user settings, explorer state and any dedicated entries in Windows Credential Manager.
 
 ## License
 

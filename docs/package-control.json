@@ -1,6 +1,7 @@
 {
     "name": "SqlServerExplorer",
     "details": "https://github.com/detchenkov/SublimeSQLplugin",
+    "description": "Run T-SQL, browse SQL Server objects and inspect reports in Sublime Text on Windows.",
     "labels": ["sql", "utilities"],
     "releases": [
         {

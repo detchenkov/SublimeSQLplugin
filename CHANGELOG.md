@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
-First public release candidate for Windows x64 and Sublime Text 4205 or newer.
+Initial release for Windows x64 and Sublime Text 4205 or newer.
 
 - Use the installed x64 Visual C++ runtime. The package no longer includes a Microsoft runtime DLL.
 - Run selected T-SQL or a whole buffer with GO batch support, cancellation and error navigation.

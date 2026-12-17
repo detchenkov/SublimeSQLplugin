@@ -1,0 +1,14 @@
+SQL Server Explorer
+
+Before connecting, install Microsoft ODBC Driver 17 or 18 for SQL Server
+and the Microsoft Visual C++ v14 Redistributable (x64). Restart Sublime Text.
+
+Open the Command Palette and choose SQL Server — Manage Connections.
+Use a low-privilege test account. Live execution is experimental and off
+by default. Changes commit automatically.
+
+In a new SQL tab, run SELECT DB_NAME() AS current_database; with
+SQL Server — Run. A single caret runs the whole file.
+
+Setup and shortcuts
+https://github.com/detchenkov/SublimeSQLplugin#readme
