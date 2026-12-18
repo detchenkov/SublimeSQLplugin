@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Allow production connections and custom environment labels in Manage Connections and user settings.
+
 ## 0.1.1
 
 - Align settings, menu labels and key binding paths with Package Control conventions. Existing user settings migrate on startup unless the new file already exists.

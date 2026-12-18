@@ -2,7 +2,7 @@
 
 Run T-SQL, browse database objects and inspect results in Sublime Text on Windows.
 
-**Live execution is experimental and disabled by default.** Use a non-production database and a low-privilege account. Live behavior has not been verified against a real SQL Server. Autocommit is on, so earlier changes can persist if a later statement fails.
+**Live execution is experimental and disabled by default.** Production connections are supported. Verify the server and database before running SQL and use a least-privilege account. Live behavior has not been verified against a real SQL Server. Autocommit is on, so earlier changes can persist if a later statement fails.
 
 ## Install
 

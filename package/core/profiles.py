@@ -4,7 +4,6 @@ import re
 DRIVERS = ("ODBC Driver 17 for SQL Server", "ODBC Driver 18 for SQL Server")
 AUTH_LABELS = {"windows": "Windows", "sql": "SQL Server", "azure_mfa": "Microsoft Entra ID (MFA)"}
 FIELDS = {"id", "environment", "server", "database", "authentication", "driver"}
-ENVIRONMENTS = ("dev", "development", "test", "qa", "staging", "local")
 
 
 def validate_profile(profile: dict) -> dict:
@@ -27,8 +26,6 @@ def validate_profile(profile: dict) -> dict:
         raise ValueError("Profile values must be nonempty printable text up to 256 characters.")
     result = {k: v.strip() for k, v in profile.items()}
     result["environment"] = result["environment"].lower()
-    if result["environment"] not in ENVIRONMENTS:
-        raise ValueError("Only non-production development and test environments are allowed.")
     if not re.fullmatch(r"[\w .-]{1,64}", result["id"]):
         raise ValueError("Use 1 to 64 letters, numbers, spaces, underscores, dots or hyphens for the profile name.")
     if result["authentication"] not in AUTH_LABELS or result["driver"] not in DRIVERS:

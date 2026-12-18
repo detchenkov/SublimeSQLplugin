@@ -41,8 +41,13 @@ class Profiles(unittest.TestCase):
             req = build_request("test", profile, "SELECT 1", [(0, 0)])
             for text in (label(profile), preview(req, "buffer")):
                 self.assertEqual("certificate not verified" in text, enabled)
-        with self.assertRaises(ValueError):
-            validate_profile(PROFILE | dict(environment="prod", trust_server_certificate=True))
+
+    def test_environment_is_a_label(self):
+        for value in (" Production ", "prod", "EU West"):
+            profile = validate_profile(PROFILE | dict(environment=value))
+            self.assertEqual(profile["environment"], value.strip().lower())
+            request = build_request("a", profile, "select 1", [(0, 0)])
+            self.assertIn(value.strip().upper(), preview(request, "buffer"))
 
     def test_explicit_opt_in(self):
         config = dict(profiles=[PROFILE])
@@ -53,7 +58,7 @@ class Profiles(unittest.TestCase):
             choices(dict(enable_live=True, profiles=[PROFILE, PROFILE]))
 
     def test_invalid(self):
-        for change in (dict(environment=" Production "), dict(environment="prod"),
+        for change in (dict(environment=" "), dict(environment="bad\nlabel"),
                        dict(authentication="other"), dict(password="x"), dict(driver="SQL Server"),
                        dict(database=""), dict(server="x\nb"), dict(id="bad/name"), dict(database=2)):
             with self.subTest(change=change), self.assertRaises(ValueError):

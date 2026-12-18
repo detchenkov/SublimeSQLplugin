@@ -19,6 +19,8 @@ class LiveTests(unittest.TestCase):
     def setUpClass(cls):
         path = Path(os.environ["SUBLIME_SQL_PROFILE_FILE"])
         cls.profile = validate_profile(json.loads(path.read_text(encoding="utf-8-sig")))
+        if cls.profile["environment"] not in {"dev", "development", "test", "qa", "staging", "local"}:
+            raise unittest.SkipTest("Integration tests require a designated test environment")
 
     def query(self, sql, status="ok", cancel=False, timeout=30):
         req = build_request(uuid4().hex, self.profile, sql, [(0, 0)])

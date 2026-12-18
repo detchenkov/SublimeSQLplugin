@@ -102,7 +102,7 @@ Open **Preferences → Package Settings → SqlServerExplorer → Settings**. In
 
 For Entra profiles set `"authentication": "azure_mfa"`. The optional `"username": "user@example.invalid"` is a sign-in hint saved in plain text. Omit it to use the Driver 18 account picker. The plugin never stores Entra passwords or tokens. Each request opens a connection, so the driver may prompt again depending on its token cache. Only one interactive login can run at a time in the plugin host. After cancelling in Sublime, close any remaining Microsoft dialog before retrying.
 
-Environment labels are limited to local, dev, development, test, qa and staging. A label cannot enforce permissions or verify the actual server.
+Enter any nonempty environment label, such as `production`, `prod` or `qa`. The plugin displays it in uppercase. A label cannot enforce permissions or verify the actual server.
 
 For Windows integrated sign-in use `"authentication": "windows"`. For SQL Server sign-in set `"authentication": "sql"`. In **Control Panel → Credential Manager → Windows Credentials → Add a generic credential**, use the target `SublimeSqlServer/<id>/<server>` with the exact profile values, for example `SublimeSqlServer/Development/sql.example.invalid`. Enter the SQL username and password there. The database thread reads the matching entry. To change the password update that entry. Never put either SQL credential in settings.
 

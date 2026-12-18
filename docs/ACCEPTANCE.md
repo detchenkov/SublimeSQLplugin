@@ -50,7 +50,7 @@ Also test a double-quoted identifier spanning a GO line and a separator inside a
 
 ## Run the integration tests
 
-The four integration tests require **both** environment variables below. They use the selected authentication method, a local temporary table, a deliberate SQL error and a delay. Use a separate PowerShell session with an approved test profile JSON file containing the [example profile fields](../GUIDE.md#configure-a-profile-manually) and any approved certificate setting, outside the project.
+Only the integration suite restricts labels to `dev`, `development`, `test`, `qa`, `staging` or `local`. The four integration tests require **both** environment variables below. They use the selected authentication method, a local temporary table, a deliberate SQL error and a delay. Use a separate PowerShell session with an approved test profile JSON file containing the [example profile fields](../GUIDE.md#configure-a-profile-manually) and any approved certificate setting, outside the project.
 
 ```powershell
 $env:SUBLIME_SQL_PROFILE_FILE = 'C:\private\test-profile.json'

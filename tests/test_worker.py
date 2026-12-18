@@ -29,7 +29,7 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual([e["type"] for e in events], ["error"])
 
     def test_worker_revalidates_live_profile(self):
-        for change in (dict(environment="prod"), dict(driver="Other"), dict(password="x")):
+        for change in (dict(environment=""), dict(driver="Other"), dict(password="x")):
             events = rejected(query_request() | dict(op="execute", profile=PROFILE | change))
             self.assertEqual([e["type"] for e in events], ["error"])
             self.assertIn("Invalid", events[0]["text"])

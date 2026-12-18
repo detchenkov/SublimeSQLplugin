@@ -17,7 +17,7 @@ from .package.core.results import error_location, heading
 from .package.core.grid import Grid
 from .package.core.settings import SETTINGS, migrate_settings
 from .package.core.tsql import definition_text, is_read_only
-from .package.core.profiles import (AUTH_LABELS, DRIVERS, ENVIRONMENTS, change_profiles, choices, label,
+from .package.core.profiles import (AUTH_LABELS, DRIVERS, change_profiles, choices, label,
                             target_name, validate_profile)
 from .package.core.request import build_request, capture, preview
 
@@ -212,7 +212,7 @@ class ConnectionManager:
               "database": "Database", "authentication": "Authentication",
               "environment": "Environment", "driver": "ODBC driver",
               "trust_server_certificate": "TLS certificate"}
-    options = {"authentication": tuple(AUTH_LABELS), "environment": ENVIRONMENTS,
+    options = {"authentication": tuple(AUTH_LABELS),
                "driver": DRIVERS, "trust_server_certificate": (False, True)}
     captions = {"authentication": tuple(AUTH_LABELS.values()),
                 "trust_server_certificate": ("Verify certificate", "Trust server certificate • skip verification")}
