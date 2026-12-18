@@ -16,7 +16,7 @@ from .package.core.report_results import Report
 from .package.core.results import error_location, heading
 from .package.core.grid import Grid
 from .package.core.settings import SETTINGS, migrate_settings
-from .package.core.tsql import definition_text, is_read_only
+from .package.core.tsql import definition_text, confirmation_reason
 from .package.core.profiles import (AUTH_LABELS, DRIVERS, change_profiles, choices, label,
                             target_name, validate_profile)
 from .package.core.request import build_request, capture, preview
@@ -162,7 +162,7 @@ class SqlServerEvents(sublime_plugin.EventListener):
             view.settings().set("sql_server_origin", list(info))
 
     def on_pre_close(self, view):
-        if len(view.buffer().views()) == 1:
+        if view.buffer_id() in drafts and len(view.buffer().views()) == 1:
             drafts.pop(view.buffer_id(), None)
 
     def on_close(self, view):
@@ -394,13 +394,26 @@ def append(panel, text):
         panel.set_read_only(True)
 
 
-def focus_editor(window):
-    view = editors.get(window.id())
+def focus_editor(window, allow_empty=True):
+    key = window.id()
+    browser = browsers.get(key)
+    tree_group = window.get_view_index(browser.view)[0] if browser and browser.view.is_valid() else -1
+    view = editors.get(key)
     if (view and view.is_valid() and view.window() == window
-            and not view.settings().get("sql_server_explorer")):
+            and not view.settings().get("sql_server_explorer")
+            and window.get_view_index(view)[0] != tree_group):
         window.focus_view(view)
-    else:
-        window.focus_group(0)
+        return None
+    groups = [i for i in range(window.num_groups()) if i != tree_group]
+    for group in groups:
+        if window.active_view_in_group(group):
+            window.focus_group(group)
+            return None
+    if groups and window.active_group() != groups[0]:
+        if not allow_empty:
+            return groups[0]
+        window.focus_group(groups[0])
+    return None
 
 
 def draft_info(view):
@@ -413,15 +426,17 @@ def open_sql(window, target, name, text, category="script"):
     if not current(window, target):
         sublime.status_message("Target changed. Open the script again.")
         return
-    focus_editor(window)
-    view = window.new_file()
+    # Give an empty editor group a real view before transferring focus.
+    empty_group = focus_editor(window, allow_empty=False)
+    view = window.new_file(syntax=TSQL)
     view.set_scratch(True)
     view.set_name(name)
-    view.assign_syntax(TSQL)
     view.run_command("append", {"characters": text})
     view.sel().clear()
     view.sel().add(sublime.Region(0))
-    view.show(0)
+    if empty_group is not None:
+        window.set_view_index(view, empty_group, 0)
+        window.focus_view(view)
     info = (digest(target), category, name)
     drafts[view.buffer_id()] = info
     view.settings().set("sql_server_origin", list(info))
@@ -547,65 +562,56 @@ class SqlServerRunCommand(sublime_plugin.WindowCommand):
 
         is_report = (draft and draft[1] == "report" and scope == "buffer"
                      and text == REPORTS.get(draft[2]))
-        if not is_report and not is_read_only(request["batches"]):
+        reason = confirmation_reason(request["batches"])
+        if reason:
             last = first + sql.removesuffix("\n").count("\n")
-            prompt = preview(request, scope, (first, last))
+            prompt = reason + "\n\n" + preview(request, scope, (first, last))
             if sublime.yes_no_cancel_dialog(prompt, "Go Back", "Run SQL") != sublime.DIALOG_NO:
                 return
 
-        def submit():
-            if (not window.is_valid() or not view.is_valid() or window.active_view() != view
-                    or not current(window, target)
-                    or view.change_count() != revision or regions(view) != selection
-                    or targets.get(key) is not target or target != request["profile"]
-                    or (key in controllers and controllers[key].active(key))):
-                sublime.status_message("Run discarded. The source or target changed.")
-                return
+        if (not window.is_valid() or not view.is_valid() or window.active_view() != view
+                or not current(window, target)
+                or view.change_count() != revision or regions(view) != selection
+                or targets.get(key) is not target or target != request["profile"]
+                or (key in controllers and controllers[key].active(key))):
+            sublime.status_message("Run discarded. The source or target changed.")
+            return
 
-            controller = Controller(sublime.set_timeout)
-            controllers[key] = controller
-            errors.pop(key, None)
-            reports.pop(key, None)
-            header = heading(target) + (draft[2] + "\n" if is_report else "")
-            panel, grid = start_grid(window, header)
-            report = None
+        controller = Controller(sublime.set_timeout)
+        controllers[key] = controller
+        errors.pop(key, None)
+        reports.pop(key, None)
+        header = heading(target) + (draft[2] + "\n" if is_report else "")
+        panel, grid = start_grid(window, header)
+        report = None
 
-            def emit(event):
-                nonlocal report
-                if window.is_valid() and panel.is_valid() and controllers.get(key) is controller:
-                    if event["type"] == "error" and view.is_valid():
-                        batch = event["batch"]
-                        if 1 <= batch <= len(request["batches"]):
-                            snapshot = dict(revision=revision, current_revision=view.change_count(),
-                                            batches=request["batches"])
-                            exact = error_location(snapshot, event)
-                            line = exact or request["batches"][batch - 1]["line"]
-                            event["source_line"] = line
-                            if not exact:
-                                event["text"] += " Location marks the batch start."
-                            errors[key] = (view, revision, line)
-                    before = grid.displayed
-                    output = grid.feed(event)
-                    if output:
-                        append(panel, output)
-                    if is_report:
-                        if event["type"] == "columns":
-                            report = Report(event["names"], [])
-                        elif event["type"] == "rows" and report:
-                            report.rows.extend(event["values"][:grid.displayed - before])
-                        elif event["type"] == "done" and report and event["status"] == "ok":
-                            reports[key] = (header, report, dict(event, truncated=grid.clipped or event["truncated"]))
+        def emit(event):
+            nonlocal report
+            if window.is_valid() and panel.is_valid() and controllers.get(key) is controller:
+                if event["type"] == "error" and view.is_valid():
+                    batch = event["batch"]
+                    if 1 <= batch <= len(request["batches"]):
+                        snapshot = dict(revision=revision, current_revision=view.change_count(),
+                                        batches=request["batches"])
+                        exact = error_location(snapshot, event)
+                        line = exact or request["batches"][batch - 1]["line"]
+                        event["source_line"] = line
+                        if not exact:
+                            event["text"] += " Location marks the batch start."
+                        errors[key] = (view, revision, line)
+                before = grid.displayed
+                output = grid.feed(event)
+                if output:
+                    append(panel, output)
+                if is_report:
+                    if event["type"] == "columns":
+                        report = Report(event["names"], [])
+                    elif event["type"] == "rows" and report:
+                        report.rows.extend(event["values"][:grid.displayed - before])
+                    elif event["type"] == "done" and report and event["status"] == "ok":
+                        reports[key] = (header, report, dict(event, truncated=grid.clipped or event["truncated"]))
 
-            controller.start(key, request, emit)
-        if draft and draft[1] == "task":
-            def confirm(value):
-                if value == target["database"]:
-                    sublime.set_timeout(submit)
-                else:
-                    sublime.status_message("Database name did not match. Nothing was submitted.")
-            window.show_input_panel("DBA draft • type the target database to confirm", "", confirm, None, None)
-        else:
-            submit()
+        controller.start(key, request, emit)
 
 
 class SqlServerCancelCommand(sublime_plugin.WindowCommand):
@@ -771,6 +777,7 @@ class Browser:
         window.set_layout(left_layout(self.original))
         self.layout = window.layout()
         self.group = window.num_groups() - 1
+        window.focus_group(self.group)
         self.view = window.new_file()
         self.view.set_name("Object Explorer")
         self.view.set_scratch(True)
@@ -780,7 +787,6 @@ class Browser:
                          auto_complete=False, tab_size=2, translate_tabs_to_spaces=True,
                          scroll_past_end=False, line_padding_top=2, line_padding_bottom=2).items():
             self.view.settings().set(k, v)
-        window.set_view_index(self.view, self.group, 0)
         if original_view:
             editors[self.key] = original_view
         window.focus_view(self.view)
@@ -825,9 +831,14 @@ class Browser:
     def dispose(self):
         if self.pending:
             self.pending.close(self.key)
+        # Sublime may still be removing sheets while on_close is running.
+        sublime.set_timeout(self.restore_layout)
+
+    def restore_layout(self):
         window = self.window
-        if (window.is_valid() and window.layout()["cells"] == self.layout["cells"]
-                and not window.views_in_group(self.group)):
+        if (window.is_valid() and self.key not in browsers
+                and window.layout()["cells"] == self.layout["cells"]
+                and not window.sheets_in_group(self.group)):
             layout = remove_left(window.layout(), self.group)
             if layout:
                 window.set_layout(layout)

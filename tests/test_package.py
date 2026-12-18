@@ -8,6 +8,70 @@ PACKAGE = Path(__file__).resolve().parents[1]
 
 
 class PackageTests(unittest.TestCase):
+    def test_open_definition_with_empty_editor_group(self):
+        from unittest.mock import Mock
+        tree = ast.parse((PACKAGE / "SublimeSqlServer.py").read_text(encoding="utf8"))
+        tree.body = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                     and node.name in ("open_sql", "focus_editor")]
+        window = Mock()
+        window.active_group.return_value = 1
+        window.active_view_in_group.return_value = None
+        sibling = Mock()
+        sibling.window.return_value = window
+        sibling.settings.return_value.get.return_value = False
+        window.get_view_index.return_value = (1, 0)
+        window.num_groups.return_value = 2
+        env = dict(current=lambda *args: True, editors={window.id(): sibling},
+                   browsers={window.id(): Mock(group=1)}, drafts={}, digest=str,
+                   sublime=Mock(), TSQL="TSQL", update_status=Mock())
+        exec(compile(tree, "SublimeSqlServer.py", "exec"), env)
+        sql = "CREATE FUNCTION dbo.f() RETURNS int AS BEGIN RETURN 1 END"
+        env["open_sql"](window, {}, "dbo.f", sql)
+        view = window.new_file.return_value
+        window.focus_group.assert_not_called()
+        window.set_view_index.assert_called_once_with(view, 0, 0)
+        window.focus_view.assert_called_once_with(view)
+        view.run_command.assert_called_once_with("append", {"characters": sql})
+        view.show.assert_not_called()
+
+    def test_ui_text_encoding(self):
+        source = (PACKAGE / "SublimeSqlServer.py").read_text(encoding="utf8")
+        self.assertIn("Select connection\u2026", source)
+        self.assertNotIn("\u00e2\u20ac", source)
+
+    def test_close_unrelated_tab_does_not_inspect_buffer(self):
+        from unittest.mock import Mock
+        tree = ast.parse((PACKAGE / "SublimeSqlServer.py").read_text(encoding="utf8"))
+        events = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "SqlServerEvents")
+        tree.body = [n for n in events.body if n.name == "on_pre_close"]
+        env = dict(drafts={})
+        exec(compile(tree, "SublimeSqlServer.py", "exec"), env)
+        view = Mock()
+        env["on_pre_close"](None, view)
+        view.buffer.assert_not_called()
+
+    def test_deferred_tree_close_preserves_neighboring_sheets(self):
+        from unittest.mock import Mock
+        tree = ast.parse((PACKAGE / "SublimeSqlServer.py").read_text(encoding="utf8"))
+        browser = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Browser")
+        browser.body = [n for n in browser.body if getattr(n, "name", "") in ("dispose", "restore_layout")]
+        tree.body = [browser]
+        env = dict(sublime=Mock(), browsers={}, remove_left=Mock())
+        exec(compile(tree, "SublimeSqlServer.py", "exec"), env)
+        instance = env["Browser"]()
+        instance.pending, instance.key, instance.group = None, 1, 1
+        instance.window = window = Mock()
+        instance.layout = window.layout.return_value = {"cells": [[1, 0, 2, 1], [0, 0, 1, 1]]}
+        instance.dispose()
+        window.layout.assert_not_called()
+        callback, = env["sublime"].set_timeout.call_args.args
+        window.sheets_in_group.return_value = [Mock()]
+        callback()
+        window.set_layout.assert_not_called()
+        window.sheets_in_group.return_value = []
+        callback()
+        window.set_layout.assert_called_once_with(env["remove_left"].return_value)
+
     def test_unpacked_release_and_preferences(self):
         self.assertTrue((PACKAGE / ".no-sublime-package").is_file())
         self.assertTrue((PACKAGE / "package/worker/main.py").is_file())

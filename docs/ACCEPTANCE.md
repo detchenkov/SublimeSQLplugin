@@ -16,9 +16,9 @@ Expect the live tests to be skipped. For editor checks, install the package usin
 
 | Fixture | Expected |
 |---|---|
-| One caret on a nonblank buffer | Run the whole buffer. Recognized reads run immediately. Writes require approval. |
+| One caret on a nonblank buffer | Run the whole buffer. Prompt once for DROP, TRUNCATE or an UPDATE or DELETE missing its own WHERE. Otherwise run immediately, including in DBA tabs. |
 | Long text beside short values | F6 and Enter show wrapped values. Esc returns to the aligned grid. |
-| Open a stored procedure with CRLF | T-SQL syntax, CREATE OR ALTER, no visible carriage returns. |
+| Open a procedure, function, trigger and view with CRLF | T-SQL syntax, CREATE OR ALTER, no visible carriage returns. |
 | Expand an object type and load more | No prompt. Default page size 1,000. Custom page sizes advance by the number returned. |
 | One reversed selection covering lines 4–6 | Only the marked text reaches the database thread. The first line is 4. |
 | Whitespace selection over a nonempty script, multiple cursors, or blank file | Clear error and no execution. |

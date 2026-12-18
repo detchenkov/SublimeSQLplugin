@@ -2,50 +2,42 @@ import unittest
 
 from package.core.batches import split_batches
 from package.core.library import REPORTS
-from package.core.tsql import definition_text, is_read_only
+from package.core.tsql import definition_text, confirmation_reason
 
 
-class ReadTests(unittest.TestCase):
-    def test_selects(self):
+class ConfirmationTests(unittest.TestCase):
+    def test_runs_immediately(self):
         for sql in (
-            "select 1; SELECT 2\nGO\nSELECT 3 SELECT 4",
-            "/* x /* DELETE */ UPDATE */ SELECT N'a''; DROP', [x]]; exec], \"into\" -- INSERT",
-            ";WITH [A](x) AS (SELECT (1)), b AS (SELECT * FROM [A]) SELECT x FROM b;",
-            "SELECT * FROM t WITH (NOLOCK) WHERE EXISTS (SELECT 1 FROM s)",
-            "SELECT name FROM sys.databases ORDER BY name OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
-            "SELECT CASE WHEN DATALENGTH(m.definition) <= ? THEN m.definition END FROM sys.sql_modules m",
+            "SELECT 1; INSERT t VALUES (1); EXEC dbo.p; CREATE TABLE t(x int)",
+            "UPDATE t SET x=1 WHERE id=2; DELETE FROM t WHERE id=3",
+            "UPDATE t SET x=(SELECT MAX(x) FROM s WHERE y=2) FROM t WHERE t.id=1",
+            "WITH a AS (SELECT * FROM t) DELETE FROM a WHERE id=1",
+            "UPDATE STATISTICS dbo.t; IF UPDATE(x) PRINT 1",
+            "SELECT 'it''s DROP', [DELETE], \"TRUNCATE\" /* UPDATE /* DELETE */ */ -- DROP",
+            "ALTER TABLE t ADD FOREIGN KEY (x) REFERENCES s(x) ON DELETE CASCADE ON UPDATE CASCADE",
+            "DELETE t FROM t JOIN s ON s.id=t.id WHERE s.x=1",
+            "UPDATE t SET x=CASE WHEN y=1 THEN 2 ELSE 3 END WHERE id=2",
+            "EXEC(N'DELETE FROM t')",
+            *REPORTS.values(),
         ):
             with self.subTest(sql=sql):
-                self.assertTrue(is_read_only(split_batches(sql, 1)))
+                self.assertIsNone(confirmation_reason(split_batches(sql, 1)))
 
-    def test_reports(self):
-        for name, sql in REPORTS.items():
-            with self.subTest(name=name):
-                self.assertTrue(is_read_only(split_batches(sql, 1)))
-
-    def test_mixed_and_side_effecting_sql(self):
-        for sql in (
-            "SELECT 1\nGO\nDELETE t", "SELECT 1; dbo.p", "SELECT 1; EXEC(@sql)",
-            "SELECT 1 -- x\rUPDATE t SET x=1", "SELECT 1/**/INSERT t VALUES(2)",
-            "SELECT * INTO #tmp FROM t", "SELECT NEXT /* x */ VALUE FOR dbo.s",
-            "WITH a AS (SELECT * FROM t) DELETE FROM a", "SELECT * FROM OPENQUERY(s, 'exec p')",
-            "SELECT 1 BEGIN TRAN", "SELECT 1 DBCC CHECKDB", "SELECT 1 KILL 5",
-            "SELECT 1 SET NOCOUNT ON", "SELECT 1 FETCH NEXT FROM cur",
-            "SELECT 1 END CONVERSATION @handle", "SELECT 1 {CALL dbo.p}",
-            "SELECT 1; SELECT NEXT VALUE FOR dbo.s", "SELECT 1 DISK INIT",
-            "EXEC p", "sp_help", "USE d", "SELECT 1; UNKNOWN", "SELECT 1 DROP TABLE t",
+    def test_confirms_once_for_first_risky_statement(self):
+        for sql, reason in (
+            ("SELECT 1; DROP TABLE IF EXISTS t; DELETE t", "DROP"),
+            ("SELECT 1\nGO\nTrUnCaTe TABLE t", "TRUNCATE"),
+            ("ALTER TABLE t DROP COLUMN x", "DROP"),
+            ("UPDATE t SET x=(SELECT x FROM s WHERE id=1)", "UPDATE without WHERE"),
+            ("UPDATE t SET x=1 -- WHERE id=2\nSELECT 1 WHERE 1=1", "UPDATE without WHERE"),
+            ("DELETE FROM t /* WHERE x=1 */; SELECT 1 WHERE 1=1", "DELETE without WHERE"),
+            ("DELETE t\nUPDATE s SET x=1 WHERE y=2", "DELETE without WHERE"),
+            ("UPDATE t SET x='WHERE'\nGO\nSELECT 1 WHERE 1=1", "UPDATE without WHERE"),
+            ("WITH a AS (SELECT * FROM t WHERE id=2) DELETE FROM a", "DELETE without WHERE"),
+            ("DELETE FROM t WHERE id=1; DELETE FROM s", "DELETE without WHERE"),
         ):
             with self.subTest(sql=sql):
-                self.assertFalse(is_read_only([dict(sql=sql)]))
-        self.assertFalse(is_read_only(split_batches("SELECT 1\nGO\nUPDATE t SET x=1", 1)))
-
-    def test_uncertain(self):
-        self.assertFalse(is_read_only([]))
-        for sql in ("", "-- only", "SELECT", "SELECT '", "SELECT [a", "SELECT 1 /*",
-                    "SELECT (1", "SELECT 1)", "WITH a AS (SELECT 1)", "WITH x SELECT 1",
-                    "WITH a AS (SELECT) SELECT 1", "SELECT FROM t"):
-            with self.subTest(sql=sql):
-                self.assertFalse(is_read_only([dict(sql=sql)]))
+                self.assertEqual(confirmation_reason(split_batches(sql, 1)), reason)
 
 
 class DefinitionTests(unittest.TestCase):
@@ -57,6 +49,14 @@ class DefinitionTests(unittest.TestCase):
                 self.assertEqual(definition_text("procedures", prefix + verb + tail),
                                  "-- CREATE PROC x\n/* a /* b */ c */ CREATE OR ALTER"
                                  + tail.replace("\r", "\n"))
+
+    def test_other_module_headers(self):
+        for kind, keyword in (("functions", "Function"), ("triggers", "TRIGGER"), ("views", "view")):
+            for verb in ("CREATE", "alter", "CREATE OR ALTER"):
+                with self.subTest(kind=kind, verb=verb):
+                    tail = " /* header */ " + keyword + " dbo.x AS SELECT 'CREATE VIEW'"
+                    self.assertEqual(definition_text(kind, "-- comment\r\n" + verb + tail),
+                                     "-- comment\nCREATE OR ALTER" + tail)
 
     def test_preserve_other_headers(self):
         for sql in ("create or alter proc p", "CREATE VIEW v", "SELECT 'CREATE PROC p'",

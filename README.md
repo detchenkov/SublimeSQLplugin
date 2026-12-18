@@ -40,7 +40,7 @@ SELECT DB_NAME() AS current_database;
 
 Check the target in the status bar, then choose **SQL Server — Run**. Verify that the result matches the database you selected. Use **Select Connection** in each new window.
 
-**A single caret runs the entire file.** Select one block to run only that text. Blank files, whitespace-only selections and multiple selections stop locally.
+**A single caret runs the entire file.** Only `DROP`, `TRUNCATE`, and `UPDATE` or `DELETE` without a top-level `WHERE` trigger a [confirmation](GUIDE.md#run-a-script). Select one block to run only that text. Blank files, whitespace-only selections and multiple selections stop locally.
 
 ## Everyday commands
 

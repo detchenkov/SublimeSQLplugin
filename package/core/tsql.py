@@ -36,91 +36,68 @@ def _tokens(sql):
         yield token.upper(), start, i
 
 
+_MODULE_HEADERS = {
+    "procedures": ("PROC", "PROCEDURE"),
+    "functions": ("FUNCTION",),
+    "triggers": ("TRIGGER",),
+    "views": ("VIEW",),
+}
+
+
 def definition_text(kind: str, text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    if kind == "procedures":
+    if headers := _MODULE_HEADERS.get(kind):
         tokens = _tokens(text)
         try:
             verb, start, end = next(tokens)
-            if verb in ("CREATE", "ALTER") and next(tokens)[0] in ("PROC", "PROCEDURE"):
+            if verb in ("CREATE", "ALTER") and next(tokens)[0] in headers:
                 return text[:start] + "CREATE OR ALTER" + text[end:]
         except (StopIteration, ValueError):
             pass
     return text
 
 
-# T-SQL allows a new command without a semicolon. Check the entire statement,
-# including nested queries, before accepting its opening SELECT or CTE.
-_COMMANDS = frozenset("""
-    ALTER BACKUP BEGIN BREAK BULK CALL CHECKPOINT CLOSE COMMIT CONTINUE CONVERSATION CREATE DBCC
-    DEALLOCATE DECLARE DELETE DENY DISABLE DISK DROP DUMP ENABLE EXEC EXECUTE GO GOTO
-    GRANT IF INSERT INTO KILL LOAD MERGE MOVE OPEN OPENDATASOURCE OPENQUERY
-    OPENROWSET PRINT RAISERROR READTEXT RECEIVE RECONFIGURE RESTORE RETURN REVERT
-    REVOKE ROLLBACK SAVE SEND SET SETUSER SHUTDOWN THROW TRUNCATE UPDATE
-    UPDATETEXT USE WAITFOR WHILE WRITETEXT
+# Common statement starters when a T-SQL script omits semicolons. SET and
+# FROM can belong to the pending UPDATE, and END can close a CASE expression.
+_BOUNDARIES = frozenset("""
+    ALTER BACKUP BEGIN BREAK COMMIT CREATE DBCC DECLARE DELETE EXEC EXECUTE
+    IF INSERT MERGE PRINT RAISERROR RETURN ROLLBACK SELECT THROW UPDATE USE WHILE
 """.split())
 
 
-def _select(tokens):
+def _outer_words(sql):
     depth = 0
-    groups = {}
-    for i, word in enumerate(tokens):
-        if word in _COMMANDS or word == "\x00":
-            return False
-        if word == "SELECT" and (i + 1 == len(tokens) or tokens[i+1] in (")", "FROM", "SELECT")):
-            return False
-        if word == "NEXT" and tokens[i+1:i+3] == ["VALUE", "FOR"]:
-            return False
-        if word == "FETCH" and (not i or tokens[i-1] not in ("ROW", "ROWS")):
-            return False
-        if word == "(":
-            if not depth:
-                start = i
-            depth += 1
-        elif word == ")":
-            depth -= 1
-            if depth < 0:
-                return False
-            if not depth:
-                groups[start] = i
-    if depth:
-        return False
-
-    i = 0
-    if tokens[0] == "WITH":
-        # WITH name [(columns)] AS (SELECT ...), ... SELECT ...
-        while True:
-            i += 2
-            if i in groups:
-                i = groups[i] + 1
-            if tokens[i:i+3] != ["AS", "(", "SELECT"] or i + 1 not in groups:
-                return False
-            i = groups[i + 1] + 1
-            if tokens[i:i+1] != [","]:
-                break
-    return i < len(tokens) and tokens[i] == "SELECT"
-
-
-def _statements(sql):
-    statement = []
     for word, _, _ in _tokens(sql):
-        if word != ";":
-            statement.append(word)
-        elif statement:
-            yield statement
-            statement = []
-    if statement:
-        yield statement
+        if word == ")":
+            depth = max(0, depth - 1)
+        if not depth:
+            yield word
+        if word == "(":
+            depth += 1
 
 
-def is_read_only(batches: list[dict]) -> bool:
-    seen = False
-    try:
-        for batch in batches:
-            for statement in _statements(batch["sql"]):
-                if not _select(statement):
-                    return False
-                seen = True
-    except ValueError:
-        return False
-    return seen
+def confirmation_reason(batches):
+    """Describe the first operation needing review in the submitted SQL."""
+    for batch in batches:
+        words = iter(_outer_words(batch["sql"]))
+        previous = pending = None
+        word = next(words, None)
+        while word is not None:
+            following = next(words, None)
+            if pending and (word == ";" or word in _BOUNDARIES):
+                return pending + " without WHERE"
+            if word in ("DROP", "TRUNCATE"):
+                return word
+            if word == "WHERE":
+                pending = None
+            elif word in ("UPDATE", "DELETE"):
+                # Skip foreign key actions, trigger events, UPDATE(column),
+                # cursor declarations and statistics maintenance.
+                if not (previous in ("FOR", "AFTER", "OF", ",")
+                        or (previous == "ON" and following in ("CASCADE", "SET", "NO"))
+                        or (word == "UPDATE" and following in ("(", "STATISTICS"))):
+                    pending = word
+            previous, word = word, following
+        if pending:
+            return pending + " without WHERE"
+    return None

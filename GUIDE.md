@@ -6,7 +6,9 @@
 
 Standalone `GO` lines split batches. Repeat counts, sqlcmd directives and shell escapes are unsupported. Running a query does not save the file.
 
-Choose the profile explicitly in each window. Check the status bar before choosing **Run**. Recognized SELECT queries, read-only CTEs and built-in reports run immediately. The read check is a heuristic. Enforce permissions on SQL Server. For writes, mixed scripts, procedure calls and unrecognized SQL, check the preview and click **Run SQL** only if the target and scope are correct.
+Check the target in the status bar before choosing **Run**. The editor asks once if any submitted batch contains `DROP`, `TRUNCATE`, or an `UPDATE` or `DELETE` without its own top-level `WHERE`. Choose **Go Back** to cancel the whole run. A filter inside a subquery does not count.
+
+Other scripts run immediately, including procedure calls and DBA tasks. The check scans SQL text. It cannot inspect dynamic SQL strings or stored procedure calls, and `WHERE 1=1` still counts as a filter. Enforce permissions on SQL Server.
 
 **Autocommit is enabled.** Statements can persist after later errors. Each run has one session across batches, so local temporary tables survive `GO` but disappear between runs. Execution stops at the first error. No retries.
 
@@ -54,7 +56,7 @@ Choose **Object Explorer** and select a profile. This opens a read-only pane on 
 
 Each type loads independently in pages of 1,000 by default, with **Load more** for additional pages. A plus sign marks partial counts. Filtering searches loaded pages only. Catalog reads run immediately. Set `object_explorer.page_size` to an integer from 1 to 5,000 in the settings below. Press **R** to reload a type after changing it. Closing a branch keeps its data until refresh, target change or explorer close. The explorer remembers schema and prefix choices as hashes in the User explorer-state settings. Restarting never connects automatically.
 
-Choose a leaf for actions such as copying its qualified name, showing a definition or opening a TOP (100), columns, indexes, triggers or dependencies query. Generated scripts and opened SQL files default to T-SQL. Procedure definitions open with `CREATE OR ALTER` and normalized line breaks in a new tab. Nothing runs automatically. Generated tabs are tied to the source target. Edits enable Sublime's ordinary save behavior.
+Choose a leaf for actions such as copying its qualified name, showing a definition or opening a TOP (100), columns, indexes, triggers or dependencies query. Generated scripts and opened SQL files default to T-SQL. Procedure, function, trigger and view definitions open with `CREATE OR ALTER` and normalized line breaks in a new tab. Nothing runs automatically. Generated tabs are tied to the source target. Edits enable Sublime's ordinary save behavior.
 
 ### Grouping
 
@@ -83,7 +85,7 @@ A pattern uses its first capture group or the entire match if no group is presen
 
 These are original T-SQL reports, independent of SSMS. Some require server-level visibility or msdb access. Usage counters can reset after startup. Treat index suggestions as leads to investigate. Fragmentation scans can add load.
 
-**DBA Tasks** offers 14 fully commented review drafts, including full, differential and log backup, verification, restore to a new name, file or database shrink, integrity checks, index and statistics maintenance, session termination and Agent job controls. Inspect the SQL, resolve placeholders and understand the server paths, permissions, downtime and recovery consequences before uncommenting any statement. Live submission from a DBA tab also requires typing the selected database. This checks the initial connection only. A script can reference other databases or change context. Shrinking can cause blocking and fragmentation. For long-running administration use a tool appropriate for the job. The plugin's standard timeouts apply, and a client timeout does not establish a server-side stop.
+**DBA Tasks** offers 14 fully commented review drafts, including full, differential and log backup, verification, restore to a new name, file or database shrink, integrity checks, index and statistics maintenance, session termination and Agent job controls. Inspect the SQL, resolve placeholders and understand the server paths, permissions, downtime and recovery consequences before uncommenting any statement. A script can reference other databases or change context. Shrinking can cause blocking and fragmentation. For long-running administration use a tool appropriate for the job. The plugin's standard timeouts apply, and a client timeout does not establish a server-side stop.
 
 ## Configure a profile manually
 

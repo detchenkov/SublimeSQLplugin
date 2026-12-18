@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Keep generated SQL out of the Explorer group when another group is available. Defer layout cleanup until tab closure finishes.
+- Open function, view and trigger definitions with `CREATE OR ALTER` like procedures.
+- Limit execution confirmations to DROP, TRUNCATE and UPDATE or DELETE without WHERE. Remove the extra database-name prompt in DBA tabs.
+
 ## 0.1.2
 
 - Allow production connections and custom environment labels in Manage Connections and user settings.
