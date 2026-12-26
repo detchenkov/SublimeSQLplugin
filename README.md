@@ -2,7 +2,9 @@
 
 Run T-SQL, browse database objects and inspect results in Sublime Text on Windows.
 
-**Live execution is experimental and disabled by default.** Production connections are supported. Verify the server and database before running SQL and use a least-privilege account. Live behavior has not been verified against a real SQL Server. Autocommit is on, so earlier changes can persist if a later statement fails.
+**Live execution is experimental and disabled by default.** Production connections are supported. Verify the server and database before running SQL and use a least-privilege account. Autocommit is on, so earlier changes can persist if a later statement fails.
+
+For [0.1.3](https://github.com/detchenkov/SublimeSQLplugin/releases/tag/0.1.3), all 102 tests passed locally, including four integration tests against a live SQL Server instance using `tempdb` and ODBC Driver 18. Windows CI and installation ZIP checks also passed. Installation with a clean profile and the full manual acceptance checklist remain unverified. An interactive session is still needed to confirm whether the native Sublime Text crash on tab close is resolved.
 
 ## Install
 
